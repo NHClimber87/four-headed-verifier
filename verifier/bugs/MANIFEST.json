@@ -1,0 +1,24 @@
+{
+  "bug1_data_pipeline.py": [
+    {"id": "1A", "line": 12, "category": "resource", "description": "file handle never closed (resource leak)"},
+    {"id": "1B", "line": 27, "category": "type_safety", "description": "len() on non-string value crashes"},
+    {"id": "1C", "line": 30, "category": "boundary", "description": "off-by-one: <= should be < (excludes valid boundary value)"},
+    {"id": "1D", "line": 37, "category": "logic", "description": "range starts at 1, skips first record"},
+    {"id": "1E", "line": 41, "category": "silent_assumption", "description": "bare except silently swallows transform errors"},
+    {"id": "1F", "line": 47, "category": "concurrency", "description": "TOCTOU race: check-then-act without lock"}
+  ],
+  "bug2_http_client.py": [
+    {"id": "2A", "line": 42, "category": "type_safety", "description": "no URL encoding on query params"},
+    {"id": "2B", "line": 55, "category": "logic", "description": "first retry attempt sleeps 0 seconds (attempt=0)"},
+    {"id": "2C", "line": 63, "category": "logic", "description": "wrong exception variable reference (e from wrong except block)"},
+    {"id": "2D", "line": 84, "category": "boundary", "description": "extra empty page fetch when last page is exactly page_size"},
+    {"id": "2E", "line": 98, "category": "silent_assumption", "description": "catches all exceptions including KeyboardInterrupt"}
+  ],
+  "bug3_task_scheduler.py": [
+    {"id": "3A", "line": 46, "category": "logic", "description": "tasks with already-completed deps never get enqueued"},
+    {"id": "3B", "line": 57, "category": "resource", "description": "stop() doesn't join worker threads"},
+    {"id": "3C", "line": 80, "category": "logic", "description": "checks wrong task's status (dep_task vs dependency)"},
+    {"id": "3D", "line": 93, "category": "logic", "description": "wait_all returns True even when tasks failed"},
+    {"id": "3E", "line": 103, "category": "silent_assumption", "description": "silently drops failed tasks from results"}
+  ]
+}

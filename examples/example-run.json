@@ -1,0 +1,780 @@
+{
+  "timestamp": "20260605-005512",
+  "base_url": "http://localhost:8000",
+  "model": "local-model",
+  "results": [
+    {
+      "file": "bug1_data_pipeline.py",
+      "head_results": {
+        "sniper": {
+          "findings": [
+            {
+              "line": 37,
+              "end_line": 43,
+              "signal": "deposit",
+              "category": "off-by-one loop bounds",
+              "confidence": 0.95,
+              "rationale": "The loop starts at index 1 instead of 0, causing the first record to be skipped entirely. Should be range(len(records)) or range(0, len(records))."
+            }
+          ],
+          "wall_s": 105.61450004577637,
+          "tokens_in": 872,
+          "tokens_out": 802
+        },
+        "specialist": {
+          "findings": [
+            {
+              "line": 10,
+              "end_line": 18,
+              "signal": "deposit",
+              "category": "resource leak - unclosed file handle",
+              "confidence": 0.98,
+              "rationale": "The file handle `fh` is opened with `open(filepath, \"r\")` but never closed. No `with` statement or explicit `fh.close()` call exists, causing file descriptor leaks in long-running or high-throughput scenarios."
+            }
+          ],
+          "wall_s": 106.3612699508667,
+          "tokens_in": 908,
+          "tokens_out": 813
+        },
+        "swarm": {
+          "findings": [
+            {
+              "line": 13,
+              "end_line": 20,
+              "signal": "deposit",
+              "category": "resource_leak",
+              "confidence": 0.036,
+              "rationale": "File handle is never closed. Using context manager with `with open()` would ensure proper cleanup."
+            },
+            {
+              "line": 13,
+              "end_line": 20,
+              "signal": "deposit",
+              "category": "missing_error_handling",
+              "confidence": 0.036,
+              "rationale": "No exception handling for FileNotFoundError, PermissionError, or other file I/O errors."
+            },
+            {
+              "line": 13,
+              "end_line": 20,
+              "signal": "deposit",
+              "category": "implicit_dependency",
+              "confidence": 0.036,
+              "rationale": "No encoding specified when opening file - relies on system default which may cause issues across platforms."
+            },
+            {
+              "line": 22,
+              "end_line": 25,
+              "signal": "deposit",
+              "category": "type_error",
+              "confidence": 0.036,
+              "rationale": "Calling float(value) on non-numeric strings will raise ValueError without being caught."
+            },
+            {
+              "line": 22,
+              "end_line": 25,
+              "signal": "deposit",
+              "category": "off_by_one",
+              "confidence": 0.036,
+              "rationale": "Using <= instead of < for 'below minimum' comparison is potentially incorrect for boundary conditions."
+            },
+            {
+              "line": 22,
+              "end_line": 25,
+              "signal": "deposit",
+              "category": "type_error",
+              "confidence": 0.036,
+              "rationale": "len(value) on max_length check will fail if value is not a string or sequence type."
+            },
+            {
+              "line": 32,
+              "end_line": 38,
+              "signal": "deposit",
+              "category": "off_by_one",
+              "confidence": 0.036,
+              "rationale": "Loop starts at index 1, skipping the first record - likely unintentional bug."
+            },
+            {
+              "line": 35,
+              "end_line": 37,
+              "signal": "deposit",
+              "category": "silent_failure",
+              "confidence": 0.036,
+              "rationale": "Exception caught but silently ignored - makes debugging impossible and data loss goes unnoticed."
+            },
+            {
+              "line": 40,
+              "end_line": 46,
+              "signal": "deposit",
+              "category": "race_condition",
+              "confidence": 0.036,
+              "rationale": "Check-then-act pattern: key lookup outside lock allows two threads to both call _expensive_fetch for same key."
+            },
+            {
+              "line": 40,
+              "end_line": 46,
+              "signal": "follow",
+              "category": "threading",
+              "confidence": 0.036,
+              "rationale": "Double-check locking pattern not properly implemented - should check cache again inside lock before fetching."
+            },
+            {
+              "line": 54,
+              "end_line": 63,
+              "signal": "deposit",
+              "category": "silent_failure",
+              "confidence": 0.036,
+              "rationale": "Empty records list returns early without creating output file - caller may expect file to exist."
+            },
+            {
+              "line": 56,
+              "end_line": 56,
+              "signal": "deposit",
+              "category": "error_handling",
+              "confidence": 0.036,
+              "rationale": "os.path.dirname could return empty string for file in current directory, causing os.makedirs to fail unexpectedly."
+            },
+            {
+              "line": 59,
+              "end_line": 59,
+              "signal": "deposit",
+              "category": "error_handling",
+              "confidence": 0.036,
+              "rationale": "No error handling for file write failures - could raise exceptions silently or silently truncate output."
+            },
+            {
+              "line": 59,
+              "end_line": 59,
+              "signal": "deposit",
+              "category": "implicit_dependency",
+              "confidence": 0.036,
+              "rationale": "Assumes records[0] is a dict with .keys() method - crashes if records contain non-dict items."
+            },
+            {
+              "line": 66,
+              "end_line": 75,
+              "signal": "deposit",
+              "category": "missing_error_handling",
+              "confidence": 0.036,
+              "rationale": "No try/except around pipeline execution - any failure will crash the entire pipeline."
+            },
+            {
+              "line": 66,
+              "end_line": 75,
+              "signal": "deposit",
+              "category": "missing_validation",
+              "confidence": 0.036,
+              "rationale": "No validation that schema is not None or empty - could cause unexpected behavior in validate_record."
+            },
+            {
+              "line": 66,
+              "end_line": 75,
+              "signal": "deposit",
+              "category": "missing_validation",
+              "confidence": 0.036,
+              "rationale": "No validation that transform_fn is callable - could raise TypeError when called."
+            },
+            {
+              "line": 5,
+              "end_line": 6,
+              "signal": "deposit",
+              "category": "global_state",
+              "confidence": 0.036,
+              "rationale": "Module-level global variables _cache and _lock persist across function calls - potential memory leak and state pollution."
+            },
+            {
+              "line": 5,
+              "end_line": 6,
+              "signal": "follow",
+              "category": "design",
+              "confidence": 0.036,
+              "rationale": "Global cache could cause issues in testing scenarios or multiple pipeline runs in same process."
+            },
+            {
+              "line": 27,
+              "end_line": 27,
+              "signal": "deposit",
+              "category": "logic",
+              "confidence": 0.036,
+              "rationale": "No handling for value being empty string when required - empty string vs None distinction not considered."
+            },
+            {
+              "line": 17,
+              "end_line": 19,
+              "signal": "follow",
+              "category": "style",
+              "confidence": 0.036,
+              "rationale": "Building list with append in loop - list comprehension would be more Pythonic."
+            },
+            {
+              "line": 32,
+              "end_line": 38,
+              "signal": "deposit",
+              "category": "logic",
+              "confidence": 0.036,
+              "rationale": "Transform batch skips first record AND swallows exceptions - could silently drop data."
+            },
+            {
+              "line": 66,
+              "end_line": 75,
+              "signal": "deposit",
+              "category": "api_design",
+              "confidence": 0.036,
+              "rationale": "Function returns count of transformed records but no indication of validation failures or skipped records."
+            },
+            {
+              "line": 48,
+              "end_line": 51,
+              "signal": "follow",
+              "category": "design",
+              "confidence": 0.036,
+              "rationale": "_expensive_fetch is a private function but could be mocked differently in tests - consider interface design."
+            },
+            {
+              "line": 13,
+              "end_line": 20,
+              "signal": "deposit",
+              "category": "security",
+              "confidence": 0.036,
+              "rationale": "No path sanitization - could be vulnerable to path traversal attacks if filepath comes from user input."
+            },
+            {
+              "line": 54,
+              "end_line": 63,
+              "signal": "deposit",
+              "category": "security",
+              "confidence": 0.036,
+              "rationale": "Output path not validated - could write to unexpected locations."
+            },
+            {
+              "line": 22,
+              "end_line": 25,
+              "signal": "deposit",
+              "category": "logic",
+              "confidence": 0.036,
+              "rationale": "min_value check runs even if value is None (after required check passes) - should check value is not None before float conversion."
+            },
+            {
+              "line": 40,
+              "end_line": 46,
+              "signal": "deposit",
+              "category": "performance",
+              "confidence": 0.036,
+              "rationale": "Cache lookup outside lock is faster but incorrect - consider using threading.RLock or proper double-check pattern."
+            }
+          ],
+          "wall_s": 285.9589059352875,
+          "tokens_in": 898,
+          "tokens_out": 3116
+        },
+        "scout": {
+          "findings": [
+            {
+              "line": 36,
+              "end_line": 41,
+              "signal": "deposit",
+              "category": "off-by-one error",
+              "confidence": 0.95,
+              "rationale": "Loop starts at index 1, skipping the first record in the batch."
+            },
+            {
+              "line": 29,
+              "end_line": 30,
+              "signal": "deposit",
+              "category": "type coercion",
+              "confidence": 0.9,
+              "rationale": "float() called on unvalidated string; raises ValueError on non-numeric input."
+            }
+          ],
+          "wall_s": 401.6270971298218,
+          "tokens_in": 864,
+          "tokens_out": 6279
+        }
+      },
+      "head_hits": {
+        "sniper": [
+          "1D"
+        ],
+        "scout": [
+          "1B",
+          "1D"
+        ],
+        "specialist": [
+          "1A"
+        ],
+        "swarm": [
+          "1A",
+          "1B",
+          "1C",
+          "1D",
+          "1F"
+        ]
+      },
+      "found_by_any": [
+        "1A",
+        "1B",
+        "1C",
+        "1D",
+        "1F"
+      ],
+      "found_by_all": [],
+      "missed": [
+        "1E"
+      ],
+      "jaccard_pairs": {
+        "sniper_scout": 0.5,
+        "sniper_specialist": 0.0,
+        "sniper_swarm": 0.2,
+        "scout_specialist": 0.0,
+        "scout_swarm": 0.4,
+        "specialist_swarm": 0.2
+      }
+    },
+    {
+      "file": "bug2_http_client.py",
+      "head_results": {
+        "specialist": {
+          "findings": [
+            {
+              "line": 67,
+              "end_line": 70,
+              "signal": "deposit",
+              "category": "exception handling error",
+              "confidence": 0.98,
+              "rationale": "The URLError exception handler references variable 'e' without binding it via 'as e'. This causes a NameError when URLError occurs, crashing the retry logic and preventing proper error handling on network failures."
+            }
+          ],
+          "wall_s": 132.02794003486633,
+          "tokens_in": 1189,
+          "tokens_out": 979
+        },
+        "sniper": {
+          "findings": [
+            {
+              "line": 67,
+              "end_line": 70,
+              "signal": "deposit",
+              "category": "undefined variable in exception handler",
+              "confidence": 0.95,
+              "rationale": "The `except urllib.error.URLError` block references `e` but `e` is only defined in the `urllib.error.HTTPError` handler above. This will cause a NameError when a URLError is caught."
+            },
+            {
+              "line": 63,
+              "end_line": 64,
+              "signal": "follow",
+              "category": "retry backoff logic",
+              "confidence": 0.75,
+              "rationale": "On the first retry attempt (attempt=0), `time.sleep(RETRY_BACKOFF * attempt)` sleeps for 0 seconds, providing no actual backoff delay before the first retry."
+            },
+            {
+              "line": 85,
+              "end_line": 90,
+              "signal": "follow",
+              "category": "pagination termination condition",
+              "confidence": 0.7,
+              "rationale": "The loop breaks when `len(items) < page_size`, but if the API returns exactly `page_size` items on the final page, this could cause an infinite loop or miss the last page."
+            }
+          ],
+          "wall_s": 134.6092872619629,
+          "tokens_in": 1153,
+          "tokens_out": 1001
+        },
+        "swarm": {
+          "findings": [
+            {
+              "line": 47,
+              "end_line": 50,
+              "signal": "deposit",
+              "category": "NameError",
+              "confidence": 0.033,
+              "rationale": "except urllib.error.URLError: doesn't capture exception as 'e', but lines 48-49 use 'e' which will raise NameError"
+            },
+            {
+              "line": 49,
+              "end_line": 50,
+              "signal": "deposit",
+              "category": "Logic Error",
+              "confidence": 0.033,
+              "rationale": "raise last_error could raise None if first attempt fails with non-retryable 4xx error and loop never sets last_error"
+            },
+            {
+              "line": 33,
+              "end_line": 34,
+              "signal": "deposit",
+              "category": "URL Encoding",
+              "confidence": 0.033,
+              "rationale": "Query parameters not URL-encoded; special characters in keys/values will break the URL"
+            },
+            {
+              "line": 100,
+              "end_line": 107,
+              "signal": "deposit",
+              "category": "Infinite Loop",
+              "confidence": 0.033,
+              "rationale": "paginated_get has no max iteration limit; could loop forever if API always returns full page_size"
+            },
+            {
+              "line": 101,
+              "end_line": 101,
+              "signal": "deposit",
+              "category": "Logic Error",
+              "confidence": 0.033,
+              "rationale": "Pagination termination condition len(items) < page_size fails if API returns fewer items than page_size for other reasons"
+            },
+            {
+              "line": 119,
+              "end_line": 123,
+              "signal": "deposit",
+              "category": "Error Handling",
+              "confidence": 0.033,
+              "rationale": "health_check catches all Exception types, potentially hiding programming errors like AttributeError or TypeError"
+            },
+            {
+              "line": 55,
+              "end_line": 55,
+              "signal": "deposit",
+              "category": "Serialization Error",
+              "confidence": 0.033,
+              "rationale": "json.dumps(data) will fail on non-serializable types (datetime, custom objects, circular references)"
+            },
+            {
+              "line": 58,
+              "end_line": 58,
+              "signal": "deposit",
+              "category": "Encoding Assumption",
+              "confidence": 0.033,
+              "rationale": "resp.read().decode() assumes UTF-8 without handling encoding errors or checking content-type"
+            },
+            {
+              "line": 37,
+              "end_line": 38,
+              "signal": "deposit",
+              "category": "Input Validation",
+              "confidence": 0.033,
+              "rationale": "post() doesn't validate that data is a dict before passing to request handler"
+            },
+            {
+              "line": 29,
+              "end_line": 32,
+              "signal": "deposit",
+              "category": "KeyError Risk",
+              "confidence": 0.033,
+              "rationale": "authenticate() accesses resp.get('token') and resp.get('expires_at') without checking if keys exist"
+            },
+            {
+              "line": 15,
+              "end_line": 15,
+              "signal": "deposit",
+              "category": "Initialization Bug",
+              "confidence": 0.033,
+              "rationale": "_token_expiry initialized to 0 means _is_token_valid() returns False initially since time.time() > 0"
+            },
+            {
+              "line": 41,
+              "end_line": 46,
+              "signal": "deposit",
+              "category": "Backoff Logic",
+              "confidence": 0.033,
+              "rationale": "time.sleep(RETRY_BACKOFF * attempt) with attempt starting at 0 means first retry has 0 second delay"
+            },
+            {
+              "line": 21,
+              "end_line": 22,
+              "signal": "deposit",
+              "category": "Security",
+              "confidence": 0.033,
+              "rationale": "API key passed in request body without validation; should consider security implications of key handling"
+            },
+            {
+              "line": 10,
+              "end_line": 10,
+              "signal": "deposit",
+              "category": "Configuration",
+              "confidence": 0.033,
+              "rationale": "DEFAULT_TIMEOUT hardcoded to 30 seconds; may be too long or short depending on use case"
+            },
+            {
+              "line": 62,
+              "end_line": 62,
+              "signal": "deposit",
+              "category": "API Design",
+              "confidence": 0.033,
+              "rationale": "paginate_get doesn't support cursor-based pagination, only offset-style which is less efficient"
+            },
+            {
+              "line": 70,
+              "end_line": 76,
+              "signal": "deposit",
+              "category": "Partial Failure",
+              "confidence": 0.033,
+              "rationale": "batch_post doesn't handle partial failures; if chunk fails, previous successful chunks aren't rolled back"
+            },
+            {
+              "line": 71,
+              "end_line": 71,
+              "signal": "deposit",
+              "category": "Input Validation",
+              "confidence": 0.033,
+              "rationale": "batch_post doesn't validate chunk_size > 0, could cause infinite loop if chunk_size <= 0"
+            },
+            {
+              "line": 12,
+              "end_line": 12,
+              "signal": "deposit",
+              "category": "Code Quality",
+              "confidence": 0.033,
+              "rationale": "base_url.rstrip('/') doesn't handle edge case where base_url is empty string or just '/'"
+            },
+            {
+              "line": 41,
+              "end_line": 46,
+              "signal": "deposit",
+              "category": "Retry Logic",
+              "confidence": 0.033,
+              "rationale": "429 (rate limit) and 5xx errors use identical backoff strategy, but may need different handling"
+            },
+            {
+              "line": 29,
+              "end_line": 32,
+              "signal": "deposit",
+              "category": "Retry Logic",
+              "confidence": 0.033,
+              "rationale": "authenticate() has no retry logic despite calling _raw_request which may fail"
+            },
+            {
+              "line": 33,
+              "end_line": 33,
+              "signal": "deposit",
+              "category": "Type Safety",
+              "confidence": 0.033,
+              "rationale": "params.items() will fail if params is not a dict (e.g., list, string, None)"
+            },
+            {
+              "line": 55,
+              "end_line": 55,
+              "signal": "deposit",
+              "category": "Edge Case",
+              "confidence": 0.033,
+              "rationale": "If data is empty dict {}, json.dumps will serialize it but API may expect None body for POST"
+            },
+            {
+              "line": 120,
+              "end_line": 120,
+              "signal": "deposit",
+              "category": "Timeout Handling",
+              "confidence": 0.033,
+              "rationale": "health_check uses self.timeout for /health request, but health checks might need shorter timeout"
+            },
+            {
+              "line": 7,
+              "end_line": 7,
+              "signal": "deposit",
+              "category": "Configuration",
+              "confidence": 0.033,
+              "rationale": "RETRY_BACKOFF of 2.0 seconds may be aggressive for production; consider exponential backoff"
+            },
+            {
+              "line": 36,
+              "end_line": 37,
+              "signal": "deposit",
+              "category": "Error Propagation",
+              "confidence": 0.033,
+              "rationale": "post() passes data directly without validation; _request_with_retry expects dict-like structure"
+            },
+            {
+              "line": 100,
+              "end_line": 107,
+              "signal": "deposit",
+              "category": "API Contract",
+              "confidence": 0.033,
+              "rationale": "paginated_get assumes API returns 'items' key; will return empty list if structure differs"
+            },
+            {
+              "line": 26,
+              "end_line": 29,
+              "signal": "follow",
+              "category": "Authentication Flow",
+              "confidence": 0.033,
+              "rationale": "authenticate() doesn't check if _is_token_valid() before making request, may be redundant"
+            },
+            {
+              "line": 55,
+              "end_line": 55,
+              "signal": "follow",
+              "category": "HTTP Method",
+              "confidence": 0.033,
+              "rationale": "urllib.request.Request with data=None and method=POST may behave unexpectedly"
+            },
+            {
+              "line": 41,
+              "end_line": 46,
+              "signal": "follow",
+              "category": "Retry Logic",
+              "confidence": 0.033,
+              "rationale": "URLError retry doesn't distinguish between DNS failure and connection timeout; different handling needed"
+            },
+            {
+              "line": 70,
+              "end_line": 76,
+              "signal": "follow",
+              "category": "Error Aggregation",
+              "confidence": 0.033,
+              "rationale": "batch_post returns list of responses but doesn't check for failed responses in the list"
+            }
+          ],
+          "wall_s": 412.9490089416504,
+          "tokens_in": 1179,
+          "tokens_out": 4565
+        },
+        "scout": {
+          "findings": [
+            {
+              "line": 62,
+              "end_line": 63,
+              "signal": "deposit",
+              "category": "NameError",
+              "confidence": 1.0,
+              "rationale": "except block lacks 'as e', but 'e' is referenced on line 63, causing runtime crash."
+            },
+            {
+              "line": 83,
+              "end_line": 84,
+              "signal": "deposit",
+              "category": "Boundary Condition",
+              "confidence": 0.9,
+              "rationale": "Loop breaks only if items < page_size. If last page equals page_size, infinite loop occurs."
+            }
+          ],
+          "wall_s": 443.2178227901459,
+          "tokens_in": 1145,
+          "tokens_out": 5391
+        }
+      },
+      "head_hits": {
+        "sniper": [
+          "2C",
+          "2D"
+        ],
+        "scout": [
+          "2C",
+          "2D"
+        ],
+        "specialist": [],
+        "swarm": [
+          "2A",
+          "2B",
+          "2C",
+          "2E"
+        ]
+      },
+      "found_by_any": [
+        "2A",
+        "2B",
+        "2C",
+        "2D",
+        "2E"
+      ],
+      "found_by_all": [],
+      "missed": [],
+      "jaccard_pairs": {
+        "sniper_scout": 1.0,
+        "sniper_specialist": 0.0,
+        "sniper_swarm": 0.2,
+        "scout_specialist": 0.0,
+        "scout_swarm": 0.2,
+        "specialist_swarm": 0.0
+      }
+    },
+    {
+      "file": "bug3_task_scheduler.py",
+      "head_results": {
+        "sniper": {
+          "findings": [
+            {
+              "line": 54,
+              "end_line": 55,
+              "signal": "deposit",
+              "category": "Missing conditional logic",
+              "confidence": 0.95,
+              "rationale": "The submit() method only enqueues tasks with no dependencies (line 54), but does not check if tasks with dependencies have all their dependencies already completed. The comment on line 55 explicitly acknowledges this missing logic."
+            },
+            {
+              "line": 85,
+              "end_line": 90,
+              "signal": "deposit",
+              "category": "Incorrect dependency failure handling",
+              "confidence": 0.92,
+              "rationale": "The _on_task_done() method enqueues dependent tasks when all dependencies are in _completed (line 87), but _completed includes failed tasks. Tasks should not run if any dependency failed, but this check is missing."
+            },
+            {
+              "line": 88,
+              "end_line": 89,
+              "signal": "deposit",
+              "category": "Wrong condition check",
+              "confidence": 0.9,
+              "rationale": "Line 88 checks if dep_task.status == 'failed' (the dependent task itself), but it should check if any of dep_task's dependencies failed. This allows tasks to be enqueued even when their dependencies failed."
+            }
+          ],
+          "wall_s": 133.34669637680054,
+          "tokens_in": 1113,
+          "tokens_out": 990
+        },
+        "specialist": {
+          "findings": [
+            {
+              "line": 81,
+              "end_line": 81,
+              "signal": "deposit",
+              "category": "duplicate task execution / state management",
+              "confidence": 0.95,
+              "rationale": "Tasks can be enqueued multiple times because there's no check for dep_task.status == 'pending' before pushing to queue. When multiple dependencies complete concurrently, the same dependent task could be added to the queue multiple times, causing duplicate execution."
+            }
+          ],
+          "wall_s": 235.4547028541565,
+          "tokens_in": 1149,
+          "tokens_out": 2157
+        },
+        "swarm": {
+          "findings": [],
+          "wall_s": 600.0966939926147,
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "scout": {
+          "findings": [],
+          "wall_s": 600.0996923446655,
+          "tokens_in": 0,
+          "tokens_out": 0
+        }
+      },
+      "head_hits": {
+        "sniper": [
+          "3B"
+        ],
+        "scout": [],
+        "specialist": [
+          "3C"
+        ],
+        "swarm": []
+      },
+      "found_by_any": [
+        "3B",
+        "3C"
+      ],
+      "found_by_all": [],
+      "missed": [
+        "3A",
+        "3D",
+        "3E"
+      ],
+      "jaccard_pairs": {
+        "sniper_scout": 0.0,
+        "sniper_specialist": 0.0,
+        "sniper_swarm": 0.0,
+        "scout_specialist": 0.0,
+        "scout_swarm": 1.0,
+        "specialist_swarm": 0.0
+      }
+    }
+  ]
+}

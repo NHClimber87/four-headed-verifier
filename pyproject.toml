@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "four-headed-verifier"
+version = "0.1.0"
+description = "Decorrelated ensemble code review: four personality-divergent reviewer heads against one model, scored on a labeled bug benchmark with a Jaccard decorrelation metric."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Jeff Deming" }]
+keywords = ["llm", "code-review", "ensemble", "benchmark", "decorrelation", "agents"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Quality Assurance",
+]
+# Runtime: ZERO external dependencies. The harness is Python standard library only
+# (urllib, json, concurrent.futures). This is a deliberate feature — it runs
+# anywhere Python 3.9+ runs, against any OpenAI-compatible endpoint.
+dependencies = []
+
+[project.optional-dependencies]
+# Tests run fine with the stdlib runner (`python3 tests/test_scoring.py`).
+# pytest is optional and only for `python3 -m pytest`.
+test = ["pytest>=7.0"]
+
+[project.scripts]
+four-headed-verifier = "verifier.run_verifier:main"
+
+[tool.setuptools]
+packages = ["verifier"]
+
+[tool.setuptools.package-data]
+verifier = ["bugs/*.py", "bugs/*.json"]
